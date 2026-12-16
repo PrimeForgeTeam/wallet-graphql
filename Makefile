@@ -21,6 +21,8 @@ up: docker.up
 
 
 
+
+
 ###################
 # Docker commands #
 ###################
@@ -42,7 +44,7 @@ docker.down:
 
 docker.up: docker.down
 	docker compose up --build \
-		$(if $(call eq,$(background),yes),-d,--abort-on-container-exit)
+		$(if $(call eq,$(background),yes),-d,--abort-on-container-failure)
 ifeq ($(background),yes)
 ifeq ($(log),yes)
 	docker compose logs -f
@@ -52,9 +54,24 @@ endif
 
 
 
+###########
+# Testing #
+###########
+
+# Run end-to-end tests against a running stack (`make up background=yes`).
+#
+# Usage:
+#	make test [api=http://localhost:3000/graphql]
+
+test:
+	API_URL=$(or $(api),http://localhost:3000/graphql) npm test
+
+
+
+
 ##################
 # .PHONY section #
 ##################
 
-.PHONY: down up \
+.PHONY: down up test \
         docker.down docker.up
